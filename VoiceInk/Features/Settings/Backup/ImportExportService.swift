@@ -189,11 +189,14 @@ class ImportExportService {
             smartPunctuationEnabled: UserDefaults.standard.bool(forKey: SmartPunctuation.settingsKey),
             finishAndSendKey: FinishAndSendSettings.selectedKey.rawValue,
             isAutoLearnDictionaryEnabled: AutoLearnSettings.isEnabled,
-            autoLearnMinimumCorrections: AutoLearnSettings.minimumCorrections
+            autoLearnMinimumCorrections: AutoLearnSettings.minimumCorrections,
+            autoLearnAIReviewMode: AutoLearnSettings.aiReviewMode.rawValue,
+            isScreenVocabularyEnabled: ScreenVocabularySettings.isEnabled
         )
 
         let exportedSettings = BackupFile(
             version: currentSettingsVersion,
+            promptFormat: AIEnhancementService.currentPromptFormat,
             customPrompts: enhancementService.customPrompts,
             modeConfigs: modeConfigs,
             modeShortcuts: modeShortcuts.isEmpty ? nil : modeShortcuts,

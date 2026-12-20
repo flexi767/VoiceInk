@@ -2,7 +2,6 @@ import AppKit
 import Foundation
 
 struct RecordingContextSnapshot {
-    var capturedAt = Date()
     var selectedText: String?
     var clipboardText: String?
     var screenText: String?
@@ -44,7 +43,7 @@ enum RecordingContextCaptureService {
             let screenText = await screenCaptureService.captureAndExtractText()
             guard !Task.isCancelled else { return }
             store.updateScreenText(screenText)
-            if let text = store.snapshot.screenText {
+            if ScreenVocabularySettings.isEnabled, let text = store.snapshot.screenText {
                 store.vocabularyPreparation.prepareScreenNames(in: text, language: language)
             }
         }

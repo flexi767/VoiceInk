@@ -33,7 +33,8 @@ enum RemoteRefineRequest {
     }
 
     static var systemPrompt: String {
-        VoiceInkRefineService.systemPrompt
+        // m3 serves the V1 weights, so it gets V1's trained instruction.
+        VoiceInkRefineModel.v1.systemPrompt
     }
 }
 

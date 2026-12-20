@@ -26,7 +26,7 @@ struct RemoteRefineRequestTests {
         let messages = RemoteRefineRequest.messages(for: transcript)
         #expect(messages.map(\.role) == ["user"])
         #expect(messages.map(\.content) == [transcript])
-        #expect(RemoteRefineRequest.systemPrompt == VoiceInkRefineService.systemPrompt)
+        #expect(RemoteRefineRequest.systemPrompt == VoiceInkRefineModel.v1.systemPrompt)
     }
 
     @Test func switchesThinkingOffThroughTheChatTemplate() throws {

@@ -29,7 +29,8 @@ struct TranscriptionRuntimeConfiguration {
     var requestContext: TranscriptionRequestContext {
         TranscriptionRequestContext(
             language: language,
-            prompt: model.provider == .whisper ? WhisperPrompt.resolvedPrompt(for: language) : nil
+            prompt: model.provider == .whisper ? WhisperPrompt.resolvedPrompt(for: language) : nil,
+            zoomTextPolishingEnabled: mode.zoomTextPolishingEnabled
         )
     }
 }
@@ -50,9 +51,9 @@ struct EnhancementRuntimeConfiguration {
     let prompt: CustomPrompt?
     let provider: AIProvider?
     let modelName: String?
-    let useClipboardContext: Bool
-    let useSelectedTextContext: Bool
-    let useScreenCaptureContext: Bool
+
+    // Selected text is read just before enhancement, only when the prompt has its placeholder.
+    var useSelectedTextContext: Bool { prompt?.uses(.selectedText) ?? false }
 
     func replacingPrompt(_ prompt: CustomPrompt) -> EnhancementRuntimeConfiguration {
         EnhancementRuntimeConfiguration(
@@ -60,10 +61,7 @@ struct EnhancementRuntimeConfiguration {
             isEnabled: true,
             prompt: prompt,
             provider: provider,
-            modelName: modelName,
-            useClipboardContext: useClipboardContext,
-            useSelectedTextContext: useSelectedTextContext,
-            useScreenCaptureContext: useScreenCaptureContext
+            modelName: modelName
         )
     }
 }
@@ -238,10 +236,7 @@ enum ModeRuntimeResolver {
             isEnabled: mode?.isAIEnhancementEnabled ?? false,
             prompt: prompt,
             provider: provider,
-            modelName: modelName,
-            useClipboardContext: provider == .voiceInkRefine ? false : mode?.useClipboardContext ?? false,
-            useSelectedTextContext: provider == .voiceInkRefine ? false : mode?.useSelectedTextContext ?? true,
-            useScreenCaptureContext: provider == .voiceInkRefine ? false : mode?.useScreenCapture ?? false
+            modelName: modelName
         )
     }
 
@@ -295,7 +290,7 @@ enum ModeRuntimeResolver {
         }
 
         if provider == .voiceInkRefine {
-            return provider.defaultModel
+            return VoiceInkRefineService.resolvedModelName(configuredModelName)
         }
 
         let models = aiService.availableModels(for: provider)

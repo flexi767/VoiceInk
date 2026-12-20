@@ -78,8 +78,10 @@ enum KeyboardLanguagePolicy {
     /// model supports it *and* at least one installed layout maps onto a
     /// language it advertises. Offering a sentinel that resolves to nothing
     /// would just be a broken menu entry.
-    static func selectableLanguages(for model: any TranscriptionModel) -> [String: String] {
-        var languages = model.supportedLanguages
+    static func selectableLanguages(
+        for model: any TranscriptionModel, languages base: [String: String]? = nil
+    ) -> [String: String] {
+        var languages = base ?? model.supportedLanguages
         guard supportsFollowKeyboard(for: model),
             !keyboardLanguages(supportedBy: languages).isEmpty
         else { return languages }

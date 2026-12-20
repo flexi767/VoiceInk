@@ -73,6 +73,8 @@ class Recorder: NSObject, ObservableObject {
         coreAudioRecorder.onAudioChunk = onAudioChunk
         recorder = coreAudioRecorder
 
+        ScreenSleepPreventer.shared.startPreventingSleep()
+
         do {
             do {
                 try await startHardwareRecording(coreAudioRecorder, to: url, deviceID: deviceID)
@@ -98,7 +100,7 @@ class Recorder: NSObject, ObservableObject {
                 "Failed to start recording deviceID=\(deviceID, privacy: .public) file=\(url.lastPathComponent, privacy: .public) error=\(error, privacy: .public)"
             )
             await stopRecording()
-            if (error as? CoreAudioRecorderError)?.status == kAudioHardwareNotRunningError {
+            if CoreAudioRecorderError.isAudioSystemNotRunning(error) {
                 throw RecorderError.audioSystemNotRunning
             }
             throw RecorderError.couldNotStartRecording
@@ -134,6 +136,7 @@ class Recorder: NSObject, ObservableObject {
                 await playbackController.resumeMedia(sessionID: playbackSessionID)
             }
         }
+        ScreenSleepPreventer.shared.stopPreventingSleep()
         deviceManager.recordingDidStop()
     }
 
